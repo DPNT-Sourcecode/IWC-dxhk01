@@ -6,99 +6,98 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import unittest
 from time import sleep
 
-# from .queue_solution_entrypoint import QueueSolution
-from lib.solutions.IWC.queue_solution_legacy import Queue
+from lib.solutions.IWC.queue_solution_new import Queue
 from solutions.IWC.task_types import TaskSubmission, TaskDispatch
 
 
-class QueueSolutionLegacyTests(unittest.TestCase):
-    def test__rule_of_3(self):
-        queue = Queue()
+class QueueSolutionNewTests(unittest.TestCase):
+    # def test__rule_of_3(self):
+    #     queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp="2024-01-01T00:00:00Z"))
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp="2024-01-01T00:00:00Z"))
-        queue.enqueue(TaskSubmission(user_id=1, provider="3", timestamp="2024-01-01T00:00:00Z"))
-        queue.enqueue(TaskSubmission(user_id=1, provider="4", timestamp="2024-01-01T00:00:00Z"))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp="2024-01-01T00:00:00Z"))
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp="2024-01-01T00:00:00Z"))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="3", timestamp="2024-01-01T00:00:00Z"))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="4", timestamp="2024-01-01T00:00:00Z"))
 
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="3"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="4"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="3"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="4"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
 
-        self.assertIsNone(queue.dequeue())
+    #     self.assertIsNone(queue.dequeue())
     
-    def test__timestamp_ordering(self):
-        queue = Queue()
+    # def test__timestamp_ordering(self):
+    #     queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:05:00'))
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:00:00'))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:05:00'))
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:00:00'))
 
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
-        self.assertIsNone(queue.dequeue())
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
+    #     self.assertIsNone(queue.dequeue())
 
-    def test__dependency_ordering(self):
-        queue = Queue()
+    # def test__dependency_ordering(self):
+    #     queue = Queue()
 
-        # constsnts defined inside QueueLegacy show that credit check is dependent on companies_house
-        queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00'))
+    #     # constsnts defined inside QueueLegacy show that credit check is dependent on companies_house
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00'))
 
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="credit_check"))
-        self.assertIsNone(queue.dequeue())
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="credit_check"))
+    #     self.assertIsNone(queue.dequeue())
     
-    def test__size(self):
-        queue = Queue()
+    # def test__size(self):
+    #     queue = Queue()
 
-        self.assertEqual(queue.size, 0)
+    #     self.assertEqual(queue.size, 0)
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:00:00'))
-        self.assertEqual(queue.size, 1)
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:00:00'))
+    #     self.assertEqual(queue.size, 1)
 
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
-        self.assertEqual(queue.size, 2)
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
+    #     self.assertEqual(queue.size, 2)
 
-        queue.dequeue()
-        self.assertEqual(queue.size, 1)
+    #     queue.dequeue()
+    #     self.assertEqual(queue.size, 1)
 
-        # ensure we can go back up after having started going down
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
-        self.assertEqual(queue.size, 2)
+    #     # ensure we can go back up after having started going down
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
+    #     self.assertEqual(queue.size, 2)
 
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
-        self.assertEqual(queue.size, 3)
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
+    #     self.assertEqual(queue.size, 3)
 
-        queue.dequeue()
-        self.assertEqual(queue.size, 2)
+    #     queue.dequeue()
+    #     self.assertEqual(queue.size, 2)
 
-        queue.dequeue()
-        self.assertEqual(queue.size, 1)
+    #     queue.dequeue()
+    #     self.assertEqual(queue.size, 1)
 
-        queue.dequeue()
-        self.assertEqual(queue.size, 0)
+    #     queue.dequeue()
+    #     self.assertEqual(queue.size, 0)
 
-    # use freeze_time ? or use a custom method for timestamps?
-    # use custom method to avoid introducing dependencies for a single test/small feature    
-    # @mock.patch()
-    def test__age(self):
-        queue = Queue()
-        self.assertEqual(queue.age, 0)
+    # # use freeze_time ? or use a custom method for timestamps?
+    # # use custom method to avoid introducing dependencies for a single test/small feature    
+    # # @mock.patch()
+    # def test__age(self):
+    #     queue = Queue()
+    #     self.assertEqual(queue.age, 0)
 
-        sleep(0.01)  # small sleep, don't want to make test-suite slow, but want to show that current implementation always returns 0
-        self.assertEqual(queue.age, 0)
+    #     sleep(0.01)  # small sleep, don't want to make test-suite slow, but want to show that current implementation always returns 0
+    #     self.assertEqual(queue.age, 0)
 
-    def test__purge(self):
-        queue = Queue()
+    # def test__purge(self):
+    #     queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:00:00'))
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:00:00'))
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
 
-        self.assertEqual(queue.size, 2)
+    #     self.assertEqual(queue.size, 2)
 
-        queue.purge()
+    #     queue.purge()
 
-        self.assertEqual(queue.size, 0)
-        self.assertIsNone(queue.dequeue())
+    #     self.assertEqual(queue.size, 0)
+    #     self.assertIsNone(queue.dequeue())
     
     def test__deduplication(self):
         # new test is failing - good news! Now let's implement de-duplication

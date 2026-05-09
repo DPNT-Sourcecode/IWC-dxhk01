@@ -11,6 +11,11 @@ from solutions.IWC.task_types import TaskSubmission, TaskDispatch
 logger = logging.getLogger(__name__)
 
 
+def raise_internal_notification(message):
+    logger.error(f"Internal notification: {message}")
+    # send an email / Slack / OpsGenie in here
+
+
 class Priority(IntEnum):
     """Represents the queue ordering tiers observed in the legacy system."""
     HIGH = 1
@@ -101,6 +106,7 @@ class Queue:
         # before anything, check if this task has already been submitted
         # de-duplication occurs on combination of user_id and provider - NOT timestamp
         task_hash = (item.user_id, item.provider)
+        breakpoint()
         if task_hash in self._task_hashes:
             # do not enqueue, just return immediately
             return self.size
@@ -161,11 +167,13 @@ class Queue:
         # TODO: add "create_hash" as method on TaskSubmission for consistency. Not doing now as changing the shared class is liekly to break something
         task_hash = (task.user_id, task.provider)
 
-        # should we raise an error if not found... yes. If I cannot dequeue a task, then I cannot re-enqueue it later, so it becomes impossible to retry
+        # should we raise an error if not found...
+        # If I cannot dequeue a task, then I cannot re-enqueue it later, so it becomes impossible to retry
+        # proposed solution: make the problem visible but don't crash the system as we have other work to do
         try:
             self._task_hashes.remove(task_hash)
         except KeyError:
-            logger.exception(f"Task hash {task_hash} not found in de-duplication set")
+            raise_internal_notification(f"Task hash {task_hash} not found in de-duplication set")
 
         return TaskDispatch(
             provider=task.provider,
@@ -267,5 +275,3 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
-
-
