@@ -8,7 +8,7 @@ from time import sleep
 
 # from .queue_solution_entrypoint import QueueSolution
 from lib.solutions.IWC.queue_solution_legacy import Queue
-from lib.solutions.IWC.task_types import TaskSubmission, TaskDispatch
+from solutions.IWC.task_types import TaskSubmission, TaskDispatch
 
 
 class QueueSolutionLegacyTests(unittest.TestCase):
@@ -87,9 +87,25 @@ class QueueSolutionLegacyTests(unittest.TestCase):
         sleep(0.01)  # small sleep, don't want to make test-suite slow, but want to show that current implementation always returns 0
         self.assertEqual(queue.age, 0)
 
+    def test__purge(self):
+        queue = Queue()
+
+        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:00:00'))
+        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
+
+        self.assertEqual(queue.size, 2)
+
+        queue.purge()
+
+        self.assertEqual(queue.size, 0)
+        self.assertIsNone(queue.dequeue())
+
+# legacy tests all passing, lets deploy
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
