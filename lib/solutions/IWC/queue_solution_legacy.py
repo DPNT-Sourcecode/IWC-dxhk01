@@ -207,14 +207,22 @@ class Queue:
                 if task_count[task.user_id] >= 3:
                     metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
                     metadata["priority"] = Priority.HIGH
+                elif task.provider == "bank_statements":
+                    if self._max_task_timestamp is not None and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() < 300:
+                        metadata["group_earliest_timestamp"] = self._timestamp_for_task(task)
+                        metadata["priority"] = Priority.HIGH
+                    else:
+                        metadata["priority"] = Priority.NORMAL
                 else:
                     metadata["priority"] = Priority.NORMAL
             else:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
 
-
-        breakpoint()
+        print('ONE')
+        for task in self._queue:
+            print(task)
+        
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
@@ -223,6 +231,12 @@ class Queue:
                 self._timestamp_for_task(i),
             )
         )
+
+        print('TWO')
+        for task in self._queue:
+            print(task)
+        
+        return
 
         task = self._queue.pop(0)
 
@@ -346,3 +360,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
