@@ -102,6 +102,10 @@ class Queue:
             return datetime.fromisoformat(timestamp).replace(tzinfo=None)
         return timestamp
 
+    def _already_enqueued(self, task: TaskSubmission) -> bool:
+        task_hash = (task.user_id, task.provider)
+        return task_hash in self._task_hashes
+
     def enqueue(self, item: TaskSubmission) -> int:
         tasks = [*self._collect_dependencies(item), item]
 
@@ -109,6 +113,7 @@ class Queue:
 
             # before anything, check if this task has already been submitted
             # de-duplication occurs on combination of user_id and provider - NOT timestamp
+            # I need to check on BOTH main task AND its deps.
             task_hash = (task.user_id, task.provider)
 
             if task_hash in self._task_hashes:
@@ -277,3 +282,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+

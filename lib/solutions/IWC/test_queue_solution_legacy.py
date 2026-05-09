@@ -134,7 +134,39 @@ class QueueSolutionNewTests(unittest.TestCase):
 # id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}  # this isn't right... this wants me to return the duplciated task?
 # This returning of the duplicated task seems at odds with the spec given: ... so the queue size does not change. ...
 
+# Result is: FAILED
+# Some requests have failed (5/49). Here are some of them:
+
+# Test: IWC_R2_S2_002 | Method: enqueue | Params: [{"provider":"bank_statements","user_id":1,"timestamp":"2025-10-20 12:00:00"}]
+# Assertion: equals
+# Expected: 1
+# Actual:   2
+
+# ----------------------------------------
+
+# Test: IWC_R2_S2_003 | Method: enqueue | Params: [{"provider":"id_verification","user_id":1,"timestamp":"2025-10-20 12:00:00"}]
+# Assertion: equals
+# Expected: 2
+# Actual:   3
+
+# ----------------------------------------
+# Test: IWC_R2_S2_005 | Method: dequeue | Params: []
+# Assertion: equals
+# Expected: {"provider":"id_verification","user_id":1}
+# Actual:   {"provider":"bank_statements","user_id":1}
+
+# ----------------------------------------
+
+
+
+
+
+
 # absolute moron, the test runner probably isn't looking at my new code, I probably need to update the legacy file.
+
+
+
+
 
 # R2_S008 also failing...
 # id = IWC_R2_S8_000, req = purge(), resp = true
@@ -158,7 +190,10 @@ class QueueSolutionNewTests(unittest.TestCase):
 # Expected: {"provider":"credit_check","user_id":1}
 # Actual:   {"provider":"companies_house","user_id":1}
 
+# credit check is dependent on companies_house. 
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
