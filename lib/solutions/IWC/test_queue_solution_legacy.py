@@ -76,16 +76,6 @@ class QueueSolutionNewTests(unittest.TestCase):
         queue.dequeue()
         self.assertEqual(queue.size, 0)
 
-    # use freeze_time ? or use a custom method for timestamps?
-    # use custom method to avoid introducing dependencies for a single test/small feature    
-    # @mock.patch()
-    def test__age(self):
-        queue = Queue()
-        self.assertEqual(queue.age, 0)
-
-        sleep(0.01)  # small sleep, don't want to make test-suite slow, but want to show that current implementation always returns 0
-        self.assertEqual(queue.age, 0)
-
     def test__purge(self):
         queue = Queue()
 
@@ -279,9 +269,20 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="companies_house"))
         self.assertIsNone(queue.dequeue())
 
+    def test__age(self):
+
+        queue = Queue()
+        self.assertEqual(queue.age, 0)
+
+        queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00'))
+        self.assertEqual(queue.age, 0)
+
+        queue.enqueue(TaskSubmission(user_id=2, provider="id_verification", timestamp='2025-10-20 12:05:00'))
+        self.assertEqual(queue.age, 300)
+
+        queue.enqueue(TaskSubmission(user_id=3, provider="id_verification", timestamp='2025-10-20 12:10:00'))
+        self.assertEqual(queue.age, 600)
+
 
 if __name__ == "__main__":
     unittest.main()
-
-
-
