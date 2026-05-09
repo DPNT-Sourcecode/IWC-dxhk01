@@ -99,13 +99,22 @@ class QueueSolutionLegacyTests(unittest.TestCase):
 
         self.assertEqual(queue.size, 0)
         self.assertIsNone(queue.dequeue())
+    
+    def test__deduplication(self):
+        # new test is failing - good news! Now let's implement de-duplication
+        queue = Queue()
 
-# legacy tests all passing, lets deploy
+        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00'))
+        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:05:00'))
+        queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:05:00'))
+
+        self.assertEqual(queue.size, 2)
+
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
+        self.assertIsNone(queue.dequeue())
+
 
 
 if __name__ == "__main__":
     unittest.main()
-
-
-
-
