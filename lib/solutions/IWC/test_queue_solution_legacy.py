@@ -127,14 +127,14 @@ class QueueSolutionNewTests(unittest.TestCase):
     def test__bug2(self):
         queue = Queue()
 
-# id = IWC_R2_S8_001, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:02:00","user_id":1}), resp = 1
-# id = IWC_R2_S8_002, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:04:00","user_id":1}), resp = 2
-# id = IWC_R2_S8_003, req = enqueue({"provider":"credit_check","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
-# id = IWC_R2_S8_004, req = dequeue(), resp = {"provider":"credit_check","user_id":1}
-# id = IWC_R2_S8_005, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
-# id = IWC_R2_S8_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
+        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="companies_house", timestamp='2025-10-20 12:02:00')))
+        self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:04:00')))
+        self.assertEqual(3, queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00')))
 
-
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="credit_check"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
+        self.assertIsNone(queue.dequeue())
 
 
 
@@ -167,6 +167,7 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
