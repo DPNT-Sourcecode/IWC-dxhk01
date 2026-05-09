@@ -103,23 +103,22 @@ class Queue:
         return timestamp
 
     def _already_enqueued(self, task: TaskSubmission) -> bool:
-        task_hash = (task.user_id, task.provider)
+        task_hash = task.hash_value()
         return task_hash in self._task_hashes
 
     def enqueue(self, item: TaskSubmission) -> int:
+        if self._already_enqueued(item):
+            return self.size
+
         tasks = [*self._collect_dependencies(item), item]
 
         for task in tasks:
 
-            # before anything, check if this task has already been submitted
-            # de-duplication occurs on combination of user_id and provider - NOT timestamp
             # I need to check on BOTH main task AND its deps.
-            task_hash = (task.user_id, task.provider)
-
-            if task_hash in self._task_hashes:
-                continue  # do not enqueue
+            if self._already_enqueued(task):
+                continue
             else:
-                self._task_hashes.add(task_hash)
+                self._task_hashes.add(task.hash_value())
 
             metadata = task.metadata
             metadata.setdefault("priority", Priority.NORMAL)
@@ -171,8 +170,7 @@ class Queue:
         task = self._queue.pop(0)
 
         # remove from de-duplication set
-        # TODO: add "create_hash" as method on TaskSubmission for consistency. Not doing now as changing the shared class is liekly to break something
-        task_hash = (task.user_id, task.provider)
+        task_hash = task.hash_value()
 
         # should we raise an error if not found...
         # If I cannot dequeue a task, then I cannot re-enqueue it later, so it becomes impossible to retry
@@ -282,4 +280,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 

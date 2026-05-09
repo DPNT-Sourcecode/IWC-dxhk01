@@ -15,6 +15,11 @@ class TaskSubmission:
     timestamp: datetime | str
     metadata: dict[str, object] = field(default_factory=dict)
 
+    def hash_value(self):
+        """Hash value used for de-duplication."""
+        return (self.user_id, self.provider)
+
+
 @dataclass
 class TaskDispatch:
     """Typed payload returned by ``Queue.dequeue``."""
@@ -24,3 +29,4 @@ class TaskDispatch:
 
 
 __all__ = ["TaskSubmission", "TaskDispatch"]
+

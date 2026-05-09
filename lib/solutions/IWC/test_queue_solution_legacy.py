@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import unittest
 from time import sleep
 
-from lib.solutions.IWC.queue_solution_new import Queue
+from lib.solutions.IWC.queue_solution_legacy import Queue
 from solutions.IWC.task_types import TaskSubmission, TaskDispatch
 
 
@@ -195,5 +195,6 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
