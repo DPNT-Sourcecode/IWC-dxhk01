@@ -111,12 +111,12 @@ class Queue:
     def _is_bank_statement_task(self, task: TaskSubmission) -> int:
         # if the bank statement task is older than 5 mins, then we treat it like any other task
         # if the bank statement task is not yet 5 mins old, it is sent to end of queue
-        if task.provider == "bank_statements":
-            if (
-                self._max_task_timestamp is not None
-                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() < 300
-            ):
-                return self._timestamp_for_task(task).timestamp()  # sort such that oldest comes first
+        # if task.provider == "bank_statements":
+        #     if (
+        #         self._max_task_timestamp is not None
+        #         and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() < 300
+        #     ):
+        #         return self._timestamp_for_task(task).timestamp()  # sort such that oldest comes first
             
         return 0
 
@@ -189,8 +189,8 @@ class Queue:
         priority_timestamps = {}
         for user_id in user_ids:
             user_tasks = [t for t in self._queue if t.user_id == user_id]
-            earliest_timestamp = sorted(user_tasks, key=lambda t: t.timestamp)[0].timestamp
-            priority_timestamps[user_id] = earliest_timestamp
+            earliest_timestamp = sorted(user_tasks, key=lambda t: self._timestamp_for_task(t))[0]
+            priority_timestamps[user_id] = self._timestamp_for_task(earliest_timestamp)
             task_count[user_id] = len(user_tasks)
 
         for task in self._queue:
@@ -203,7 +203,6 @@ class Queue:
                 priority_level = None
 
             if task.provider == "bank_statements":
-                breakpoint()
 
                 task_timestamp = self._timestamp_for_task(task)
                 if self._max_task_timestamp is not None and (self._max_task_timestamp - task_timestamp).total_seconds() >= 300:
@@ -364,5 +363,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
