@@ -250,14 +250,7 @@ class QueueSolutionNewTests(unittest.TestCase):
         # id = IWC_R2_S8_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
 
-    def test__bank_statements_prioritisation(self):
-
-        # 1. Enqueue: user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00' -> 1 (queue size)
-        # 2. Enqueue: user_id=1, provider="id_verification", timestamp='2025-10-20 12:01:00' -> 2 (queue size)  
-        # 3. Enqueue: user_id=2, provider="companies_house", timestamp='2025-10-20 12:02:00' -> 3 (queue size)  
-        # 4. Dequeue -> {"user_id": 1, "provider": "id_verification"}  
-        # 5. Dequeue -> {"user_id": 2, "provider": "companies_house"}  
-        # 6. Dequeue -> {"user_id": 1, "provider": "bank_statements"}  
+    def test__bank_statements_prioritisation__global(self):
 
         queue = Queue()
 
@@ -270,7 +263,24 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
         self.assertIsNone(queue.dequeue())
 
+    def test__bank_statements_prioritisation__user(self):
+        # user1 now has 3 tasks - bank_statements must go to end of THEIR list, but not ahead of user2's task
+
+        queue = Queue()
+
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00')), 1)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:01:00')), 2)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="companies_house", timestamp='2025-10-20 12:01:00')), 3)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=2, provider="companies_house", timestamp='2025-10-20 12:02:00')), 4)
+
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="companies_house"))
+        self.assertIsNone(queue.dequeue())
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
