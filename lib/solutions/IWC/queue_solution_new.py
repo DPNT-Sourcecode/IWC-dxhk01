@@ -106,10 +106,12 @@ class Queue:
         # before anything, check if this task has already been submitted
         # de-duplication occurs on combination of user_id and provider - NOT timestamp
         task_hash = (item.user_id, item.provider)
-        breakpoint()
+
         if task_hash in self._task_hashes:
             # do not enqueue, just return immediately
             return self.size
+        else:
+            self._task_hashes.add(task_hash)
 
         tasks = [*self._collect_dependencies(item), item]
 
@@ -275,3 +277,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
