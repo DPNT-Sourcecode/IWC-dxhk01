@@ -136,6 +136,11 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
 
+        # The problem is: The credit_check has a timestamp of 12:00 but the exisitng cmpanies_ouse is 12:02
+        # but because companies_house already exists, the 12:00 timestamp for credit_check is not being added
+        # so when we get a duplciate task, we need to check the timestamp of the existing one and ensure that the earliest tiemstamp is used
+        # This is linear search along a queue - it will be slow...
+
     # def test__R2__all(self):
     #     queue = Queue()
 
@@ -275,6 +280,7 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
