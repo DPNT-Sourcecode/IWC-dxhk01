@@ -113,12 +113,28 @@ class Queue:
     def _is_bank_statement_task(task: TaskSubmission) -> bool:
         return int(task.provider == "bank_statements")  # 0 if false -> shoudl be higher in pecking order
     
-    def update_timestamps(self, task: TaskSubmission):
-        if task.timestamp < self._min_task_timestamp:
+    def _update_timestamps(self, task: TaskSubmission):
+        # it would be triviall
+        if self._min_task_timestamp is None:
+            self._min_task_timestamp = task.timestamp
+        elif task.timestamp < self._min_task_timestamp:
             self._min_task_timestamp = task.timestamp
 
-        if task.timestamp > self._max_task_timestamp:
+        if self._max_task_timestamp is None:
             self._max_task_timestamp = task.timestamp
+        elif task.timestamp > self._max_task_timestamp:
+            self._max_task_timestamp = task.timestamp
+    
+    def _get_min_max_timestamps_from_queue(self):
+        # This is O(N) so use sparingly
+        if not self._queue:
+            self._min_task_timestamp = None
+            self._max_task_timestamp = None
+            return
+
+        timestamps = [self._timestamp_for_task(task) for task in self._queue]
+        self._min_task_timestamp = min(timestamps)
+        self._max_task_timestamp = max(timestamps)
 
     def enqueue(self, item: TaskSubmission) -> int:
         if self._already_enqueued(item):
@@ -139,6 +155,7 @@ class Queue:
                         new_timestamp = self._timestamp_for_task(task)
                         if new_timestamp < existing_timestamp:
                             existing_task.timestamp = task.timestamp
+                            self._update_timestamps(existing_task)
 
                         break
 
@@ -146,6 +163,7 @@ class Queue:
             else:
                 self._task_hashes.add(task.hash_value())
                 self._user_task_counts[task.user_id] = self._user_task_counts.get(task.user_id, 0) + 1
+                self._update_timestamps(task)
 
             metadata = task.metadata
             metadata.setdefault("priority", Priority.NORMAL)
@@ -317,4 +335,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
