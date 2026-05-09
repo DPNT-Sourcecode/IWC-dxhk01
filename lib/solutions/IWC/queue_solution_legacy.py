@@ -192,6 +192,7 @@ class Queue:
             priority_timestamps[user_id] = earliest_timestamp
             task_count[user_id] = len(user_tasks)
 
+        old_bs_tasks = []
         for task in self._queue:
             metadata = task.metadata
             current_earliest = metadata.get("group_earliest_timestamp", MAX_TIMESTAMP)
@@ -200,6 +201,9 @@ class Queue:
                 priority_level = Priority(raw_priority)
             except (TypeError, ValueError):
                 priority_level = None
+
+            if task.provider == "bank_statements" and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() > 300:
+                old_bs_tasks.append(task)
 
             if priority_level is None or priority_level == Priority.NORMAL:
                 metadata["group_earliest_timestamp"] = MAX_TIMESTAMP
@@ -212,16 +216,21 @@ class Queue:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
 
-        self._queue.sort(
-            key=lambda i: (
-                self._priority_for_task(i),
-                self._is_bank_statement_task(i),
-                self._earliest_group_timestamp_for_task(i),
-                self._timestamp_for_task(i),
-            )
-        )
+        if old_bs_tasks:
+            old_bs_tasks.sort(key=lambda t: self._timestamp_for_task(t))
+            task = old_bs_tasks.pop(0)
 
-        task = self._queue.pop(0)
+        else:
+            self._queue.sort(
+                key=lambda i: (
+                    self._priority_for_task(i),
+                    self._is_bank_statement_task(i),
+                    self._earliest_group_timestamp_for_task(i),
+                    self._timestamp_for_task(i),
+                )
+            )
+
+            task = self._queue.pop(0)
 
         # remove from de-duplication set
         task_hash = task.hash_value()
@@ -343,6 +352,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
