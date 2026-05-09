@@ -136,6 +136,59 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
 
+    def test__R2__all(self):
+        queue = Queue()
+
+        
+        # id = IWC_R2_S1_000, req = purge(), resp = true
+        # id = IWC_R2_S1_001, req = purge(), resp = true
+        # id = IWC_R2_S1_002, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        # id = IWC_R2_S1_003, req = size(), resp = 1
+        # id = IWC_R2_S1_004, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
+        # id = IWC_R2_S2_000, req = purge(), resp = true
+        # id = IWC_R2_S2_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        # id = IWC_R2_S2_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        # id = IWC_R2_S2_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
+        # id = IWC_R2_S2_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
+        # id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
+        # id = IWC_R2_S3_000, req = purge(), resp = true
+        # id = IWC_R2_S3_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        # id = IWC_R2_S3_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":2}), resp = 2
+        # id = IWC_R2_S3_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
+        # id = IWC_R2_S3_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
+        # id = IWC_R2_S3_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":2}
+        # id = IWC_R2_S3_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
+        # id = IWC_R2_S4_000, req = purge(), resp = true
+        # id = IWC_R2_S4_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        # id = IWC_R2_S4_002, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 2
+        # id = IWC_R2_S4_003, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
+        # id = IWC_R2_S4_004, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
+        # id = IWC_R2_S5_000, req = purge(), resp = true
+        # id = IWC_R2_S5_001, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 1
+        # id = IWC_R2_S5_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
+        # id = IWC_R2_S5_003, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
+        # id = IWC_R2_S5_004, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
+        # id = IWC_R2_S6_000, req = purge(), resp = true
+        # id = IWC_R2_S6_001, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:02:00","user_id":1}), resp = 1
+        # id = IWC_R2_S6_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 2
+        # id = IWC_R2_S6_003, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
+        # id = IWC_R2_S6_004, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
+        # id = IWC_R2_S6_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
+        # id = IWC_R2_S6_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
+        # id = IWC_R2_S7_000, req = purge(), resp = true
+        # id = IWC_R2_S7_001, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:04:00","user_id":3}), resp = 1
+        # id = IWC_R2_S7_002, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
+        # id = IWC_R2_S7_003, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:01:00","user_id":2}), resp = 3
+        # id = IWC_R2_S7_004, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
+        # id = IWC_R2_S7_005, req = dequeue(), resp = {"provider":"companies_house","user_id":2}
+        # id = IWC_R2_S7_006, req = dequeue(), resp = {"provider":"companies_house","user_id":3}
+        # id = IWC_R2_S8_000, req = purge(), resp = true
+        # id = IWC_R2_S8_001, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:02:00","user_id":1}), resp = 1
+        # id = IWC_R2_S8_002, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:04:00","user_id":1}), resp = 2
+        # id = IWC_R2_S8_003, req = enqueue({"provider":"credit_check","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
+        # id = IWC_R2_S8_004, req = dequeue(), resp = {"provider":"credit_check","user_id":1}
+        # id = IWC_R2_S8_005, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
+        # id = IWC_R2_S8_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}        
 
 
 # R2_S008 also failing...
@@ -167,6 +220,7 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
