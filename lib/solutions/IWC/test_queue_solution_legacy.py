@@ -103,24 +103,24 @@ class QueueSolutionNewTests(unittest.TestCase):
         # new test is failing - good news! Now let's implement de-duplication
         queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00'))
-        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:05:00'))
+        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp='2025-10-20 12:00:00'))
+        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp='2025-10-20 12:05:00'))
         queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:05:00'))
 
         self.assertEqual(queue.size, 2)
 
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
 
     def test__bug(self):
         queue = Queue()
 
-        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00')))
-        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00')))
+        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp='2025-10-20 12:00:00')))
+        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp='2025-10-20 12:00:00')))
         self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00')))
 
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
 
@@ -157,40 +157,40 @@ class QueueSolutionNewTests(unittest.TestCase):
 
         # id = IWC_R2_S2_000, req = purge(), resp = true
         self.assertTrue(queue.purge())
-        # id = IWC_R2_S2_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp="2025-10-20 12:00:00")), 1)
-        # id = IWC_R2_S2_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp="2025-10-20 12:00:00")), 1)
+        # id = IWC_R2_S2_001, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp="2025-10-20 12:00:00")), 1)
+        # id = IWC_R2_S2_002, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp="2025-10-20 12:00:00")), 1)
         # id = IWC_R2_S2_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
         self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp="2025-10-20 12:00:00")), 2)
-        # id = IWC_R2_S2_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        # id = IWC_R2_S2_004, req = dequeue(), resp = {"provider":"bank_statementsX","user_id":1}
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
         # id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
 
         # id = IWC_R2_S3_000, req = purge(), resp = true
         self.assertTrue(queue.purge())
-        # id = IWC_R2_S3_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp="2025-10-20 12:00:00")), 1)
-        # id = IWC_R2_S3_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":2}), resp = 2
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=2, provider="bank_statements", timestamp="2025-10-20 12:00:00")), 2)
+        # id = IWC_R2_S3_001, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp="2025-10-20 12:00:00")), 1)
+        # id = IWC_R2_S3_002, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:00:00","user_id":2}), resp = 2
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=2, provider="bank_statementsX", timestamp="2025-10-20 12:00:00")), 2)
         # id = IWC_R2_S3_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
         self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp="2025-10-20 12:00:00")), 3)
-        # id = IWC_R2_S3_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
-        # id = IWC_R2_S3_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":2}
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="bank_statements"))
+        # id = IWC_R2_S3_004, req = dequeue(), resp = {"provider":"bank_statementsX","user_id":1}
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
+        # id = IWC_R2_S3_005, req = dequeue(), resp = {"provider":"bank_statementsX","user_id":2}
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="bank_statementsX"))
         # id = IWC_R2_S3_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
 
         # id = IWC_R2_S4_000, req = purge(), resp = true
         self.assertTrue(queue.purge())
-        # id = IWC_R2_S4_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp="2025-10-20 12:00:00")), 1)
+        # id = IWC_R2_S4_001, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp="2025-10-20 12:00:00")), 1)
         # id = IWC_R2_S4_002, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 2
         self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp="2025-10-20 12:01:00")), 2)
-        # id = IWC_R2_S4_003, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        # id = IWC_R2_S4_003, req = dequeue(), resp = {"provider":"bank_statementsX","user_id":1}
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
         # id = IWC_R2_S4_004, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
 
@@ -198,10 +198,10 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertTrue(queue.purge())
         # id = IWC_R2_S5_001, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 1
         self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp="2025-10-20 12:01:00")), 1)
-        # id = IWC_R2_S5_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp="2025-10-20 12:00:00")), 2)
-        # id = IWC_R2_S5_003, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        # id = IWC_R2_S5_002, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp="2025-10-20 12:00:00")), 2)
+        # id = IWC_R2_S5_003, req = dequeue(), resp = {"provider":"bank_statementsX","user_id":1}
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
         # id = IWC_R2_S5_004, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
 
@@ -209,14 +209,14 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertTrue(queue.purge())
         # id = IWC_R2_S6_001, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:02:00","user_id":1}), resp = 1
         self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp="2025-10-20 12:02:00")), 1)
-        # id = IWC_R2_S6_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 2
-        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp="2025-10-20 12:01:00")), 2)
+        # id = IWC_R2_S6_002, req = enqueue({"provider":"bank_statementsX","timestamp":"2025-10-20 12:01:00","user_id":1}), resp = 2
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="bank_statementsX", timestamp="2025-10-20 12:01:00")), 2)
         # id = IWC_R2_S6_003, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
         self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="companies_house", timestamp="2025-10-20 12:00:00")), 3)
         # id = IWC_R2_S6_004, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
-        # id = IWC_R2_S6_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+        # id = IWC_R2_S6_005, req = dequeue(), resp = {"provider":"bank_statementsX","user_id":1}
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statementsX"))
         # id = IWC_R2_S6_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
 
@@ -282,5 +282,6 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
