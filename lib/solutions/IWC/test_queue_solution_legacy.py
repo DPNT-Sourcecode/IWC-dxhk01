@@ -314,7 +314,10 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=3, provider="companies_house"))
 
+        # I am beginning to lose my mind here...
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
