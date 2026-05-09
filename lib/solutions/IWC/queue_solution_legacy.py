@@ -106,6 +106,9 @@ class Queue:
     def _already_enqueued(self, task: TaskSubmission) -> bool:
         task_hash = task.hash_value()
         return task_hash in self._task_hashes
+    
+    def _is_bank_statement_task(self, task: TaskSubmission) -> bool:
+        return int(task.provider == "bank_statements")  # 0 if false -> shoudl be higher in pecking order
 
     def enqueue(self, item: TaskSubmission) -> int:
         if self._already_enqueued(item):
@@ -141,7 +144,7 @@ class Queue:
         return self.size
 
     def dequeue(self):
-        # deque is already an O(N) operation, so performance isn't imperative here
+        # dequeue is already an O(N) operation, so performance isn't imperative here
 
         if self.size == 0:
             return None
@@ -180,6 +183,7 @@ class Queue:
                 self._priority_for_task(i),
                 self._earliest_group_timestamp_for_task(i),
                 self._timestamp_for_task(i),
+                # self._is_bank_statement_task(i),
             )
         )
 
@@ -302,6 +306,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
