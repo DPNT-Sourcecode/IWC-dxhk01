@@ -233,7 +233,8 @@ class Queue:
         if self._user_task_counts.get(task.user_id) == 0:
             del self._user_task_counts[task.user_id]
 
-        if task.timestamp == self._min_task_timestamp or task.timestamp == self._max_task_timestamp:
+        task_timestamp = self._timestamp_for_task(task)
+        if task_timestamp == self._min_task_timestamp or task_timestamp == self._max_task_timestamp:
             self._get_min_max_timestamps_from_queue()
 
         return TaskDispatch(
@@ -340,6 +341,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
