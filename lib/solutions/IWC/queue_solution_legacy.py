@@ -195,6 +195,7 @@ class Queue:
 
     def purge(self):
         self._queue.clear()
+        self._task_hashes.clear()
         return True
 
 """
@@ -280,5 +281,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 

@@ -124,45 +124,15 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
 
-# unexpected error: Internal notification: Task hash (1, 'companies_house') not found in de-duplication set
-# maybe this bugfix will fix that failing test on remote?
+    def test__bug2(self):
+        queue = Queue()
 
-# id = IWC_R2_S2_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
-# id = IWC_R2_S2_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2  # OK, so enqueue should still return n+1, even though this is a dupe. If we submit this dupe again, should it return n+2?
-# id = IWC_R2_S2_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
-# id = IWC_R2_S2_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
-# id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}  # this isn't right... this wants me to return the duplciated task?
-# This returning of the duplicated task seems at odds with the spec given: ... so the queue size does not change. ...
-
-# Result is: FAILED
-# Some requests have failed (5/49). Here are some of them:
-
-# Test: IWC_R2_S2_002 | Method: enqueue | Params: [{"provider":"bank_statements","user_id":1,"timestamp":"2025-10-20 12:00:00"}]
-# Assertion: equals
-# Expected: 1
-# Actual:   2
-
-# ----------------------------------------
-
-# Test: IWC_R2_S2_003 | Method: enqueue | Params: [{"provider":"id_verification","user_id":1,"timestamp":"2025-10-20 12:00:00"}]
-# Assertion: equals
-# Expected: 2
-# Actual:   3
-
-# ----------------------------------------
-# Test: IWC_R2_S2_005 | Method: dequeue | Params: []
-# Assertion: equals
-# Expected: {"provider":"id_verification","user_id":1}
-# Actual:   {"provider":"bank_statements","user_id":1}
-
-# ----------------------------------------
-
-
-
-
-
-
-# absolute moron, the test runner probably isn't looking at my new code, I probably need to update the legacy file.
+# id = IWC_R2_S8_001, req = enqueue({"provider":"companies_house","timestamp":"2025-10-20 12:02:00","user_id":1}), resp = 1
+# id = IWC_R2_S8_002, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:04:00","user_id":1}), resp = 2
+# id = IWC_R2_S8_003, req = enqueue({"provider":"credit_check","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
+# id = IWC_R2_S8_004, req = dequeue(), resp = {"provider":"credit_check","user_id":1}
+# id = IWC_R2_S8_005, req = dequeue(), resp = {"provider":"companies_house","user_id":1}
+# id = IWC_R2_S8_006, req = dequeue(), resp = {"provider":"id_verification","user_id":1}
 
 
 
@@ -192,9 +162,12 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 # credit check is dependent on companies_house. 
 
+# Nice, only 2 failures now, not 5... 30 mins penalties, nice...
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
