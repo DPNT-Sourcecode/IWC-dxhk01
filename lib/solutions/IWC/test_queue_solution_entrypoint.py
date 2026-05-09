@@ -42,10 +42,9 @@ class QueueSolutionLegacyTests(unittest.TestCase):
 
         # constsnts defined inside QueueLegacy show that credit check is dependent on companies_house
         queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00'))
-        queue.enqueue(TaskSubmission(user_id=2, provider="companies_house", timestamp='2025-10-20 12:05:00'))
 
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="credit_check"))
         self.assertIsNone(queue.dequeue())
     
     def test__size(self):
@@ -91,5 +90,6 @@ class QueueSolutionLegacyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
