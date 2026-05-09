@@ -202,17 +202,21 @@ class Queue:
             except (TypeError, ValueError):
                 priority_level = None
 
-            if priority_level is None or priority_level == Priority.NORMAL:
+            if task.provider == "bank_statements":
+                breakpoint()
+
+                task_timestamp = self._timestamp_for_task(task)
+                if self._max_task_timestamp is not None and (self._max_task_timestamp - task_timestamp).total_seconds() >= 300:
+                    metadata["group_earliest_timestamp"] = task_timestamp
+                    metadata["priority"] = Priority.HIGH
+                else:
+                    metadata["priority"] = Priority.NORMAL
+
+            elif priority_level is None or priority_level == Priority.NORMAL:
                 metadata["group_earliest_timestamp"] = MAX_TIMESTAMP
                 if task_count[task.user_id] >= 3:
                     metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
                     metadata["priority"] = Priority.HIGH
-                elif task.provider == "bank_statements":
-                    if self._max_task_timestamp is not None and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() < 300:
-                        metadata["group_earliest_timestamp"] = self._timestamp_for_task(task)
-                        metadata["priority"] = Priority.HIGH
-                    else:
-                        metadata["priority"] = Priority.NORMAL
                 else:
                     metadata["priority"] = Priority.NORMAL
             else:
@@ -360,4 +364,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
