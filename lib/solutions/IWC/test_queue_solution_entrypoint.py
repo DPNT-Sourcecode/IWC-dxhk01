@@ -5,6 +5,7 @@ from time import sleep
 from lib.solutions.IWC.queue_solution_legacy import Queue
 from lib.solutions.IWC.task_types import TaskSubmission, TaskDispatch
 
+# cannot get tests running, import errors, bear with me...
 
 class QueueSolutionLegacyTests(unittest.TestCase):
     def test__rule_of_3(self):
@@ -85,3 +86,4 @@ class QueueSolutionLegacyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
