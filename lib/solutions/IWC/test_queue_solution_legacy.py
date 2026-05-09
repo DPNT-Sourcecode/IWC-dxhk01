@@ -286,7 +286,20 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertEqual(queue.age, 60)
 
+    def test__bank_statements_age(self):
+
+        queue = Queue()
+
+        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00')))
+        self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=2, provider="bank_statements", timestamp='2025-10-20 12:01:00')))
+        self.assertEqual(3, queue.enqueue(TaskSubmission(user_id=3, provider="companies_house", timestamp='2025-10-20 12:07:00')))
+
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="bank_statements"))
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=3, provider="companies_house"))
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
