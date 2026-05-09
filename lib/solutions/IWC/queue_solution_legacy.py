@@ -110,6 +110,7 @@ class Queue:
     
     def _is_bank_statement_task(self, task: TaskSubmission) -> bool:
         # if the bank statement task is older than 5 mins, then we treat it like any other task
+        # if the bank statement task is not yet 5 mins old, it is sent to end of queue
         if task.provider == "bank_statements":
             return not (
                 self._max_task_timestamp is not None
@@ -211,6 +212,7 @@ class Queue:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
 
+        breakpoint()
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
@@ -342,6 +344,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
