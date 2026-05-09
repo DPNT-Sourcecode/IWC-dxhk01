@@ -247,10 +247,12 @@ class Queue:
         return len(self._queue)
 
     @property
-    def age(self):
+    def age(self) -> int:
         if self._min_task_timestamp is None or self._max_task_timestamp is None:
             return 0
-        return (self._max_task_timestamp - self._min_task_timestamp).total_seconds()
+    
+        # oh man, 10min penalty because of int / float conversion...
+        return int((self._max_task_timestamp - self._min_task_timestamp).total_seconds())
 
     def purge(self):
         self._queue.clear()
@@ -341,6 +343,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
