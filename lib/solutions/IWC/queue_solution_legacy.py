@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from enum import IntEnum
@@ -5,6 +6,15 @@ from enum import IntEnum
 # LEGACY CODE ASSET
 # RESOLVED on deploy
 from solutions.IWC.task_types import TaskSubmission, TaskDispatch
+
+
+logger = logging.getLogger(__name__)
+
+
+def raise_internal_notification(message):
+    logger.error(f"Internal notification: {message}")
+    # send an email / Slack / OpsGenie in here
+
 
 class Priority(IntEnum):
     """Represents the queue ordering tiers observed in the legacy system."""
@@ -51,6 +61,8 @@ class Queue:
     def __init__(self):
         self._queue = []
 
+        self._task_hashes = set()
+
     def _collect_dependencies(self, task: TaskSubmission) -> list[TaskSubmission]:
         provider = next((p for p in REGISTERED_PROVIDERS if p.name == task.provider), None)
         if provider is None:
@@ -94,6 +106,16 @@ class Queue:
         tasks = [*self._collect_dependencies(item), item]
 
         for task in tasks:
+
+            # before anything, check if this task has already been submitted
+            # de-duplication occurs on combination of user_id and provider - NOT timestamp
+            task_hash = (task.user_id, task.provider)
+
+            if task_hash in self._task_hashes:
+                continue  # do not enqueue
+            else:
+                self._task_hashes.add(task_hash)
+
             metadata = task.metadata
             metadata.setdefault("priority", Priority.NORMAL)
             metadata.setdefault("group_earliest_timestamp", MAX_TIMESTAMP)
@@ -142,6 +164,19 @@ class Queue:
         )
 
         task = self._queue.pop(0)
+
+        # remove from de-duplication set
+        # TODO: add "create_hash" as method on TaskSubmission for consistency. Not doing now as changing the shared class is liekly to break something
+        task_hash = (task.user_id, task.provider)
+
+        # should we raise an error if not found...
+        # If I cannot dequeue a task, then I cannot re-enqueue it later, so it becomes impossible to retry
+        # proposed solution: make the problem visible but don't crash the system as we have other work to do
+        try:
+            self._task_hashes.remove(task_hash)
+        except KeyError:
+            raise_internal_notification(f"Task hash {task_hash} not found in de-duplication set")
+
         return TaskDispatch(
             provider=task.provider,
             user_id=task.user_id,

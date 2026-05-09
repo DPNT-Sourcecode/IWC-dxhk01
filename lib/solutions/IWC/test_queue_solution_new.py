@@ -134,13 +134,7 @@ class QueueSolutionNewTests(unittest.TestCase):
 # id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}  # this isn't right... this wants me to return the duplciated task?
 # This returning of the duplicated task seems at odds with the spec given: ... so the queue size does not change. ...
 
+# absolute moron, the test runner probably isn't looking at my new code, I probably need to update the legacy file.
 
 if __name__ == "__main__":
     unittest.main()
-
-
-
-
-
-
-
