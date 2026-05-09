@@ -212,7 +212,6 @@ class Queue:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
 
-        breakpoint()
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
@@ -344,6 +343,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
