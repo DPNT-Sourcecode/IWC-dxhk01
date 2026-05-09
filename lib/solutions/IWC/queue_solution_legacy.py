@@ -108,16 +108,15 @@ class Queue:
         task_hash = task.hash_value()
         return task_hash in self._task_hashes
     
-    @staticmethod
-    def _is_bank_statement_task(task: TaskSubmission) -> bool:
-        return int(task.provider == "bank_statements")  # 0 if false -> shoudl be higher in pecking order
-
-    def _is_old_bank_statement_task(self, task: TaskSubmission) -> bool:
-        return 1 - int(
-            task.provider == "bank_statements"
-            and self._max_task_timestamp is not None
-            and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
-        )
+    def _is_bank_statement_task(self, task: TaskSubmission) -> bool:
+        # if the bank statement task is older than 5 mins, then we treat it like any other task
+        if task.provider == "bank_statements":
+            return not (
+                self._max_task_timestamp is not None
+                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
+            )
+            
+        return False
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -215,9 +214,8 @@ class Queue:
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
-                self._is_old_bank_statement_task(i),
-                self._earliest_group_timestamp_for_task(i),
                 self._is_bank_statement_task(i),
+                self._earliest_group_timestamp_for_task(i),
                 self._timestamp_for_task(i),
             )
         )
@@ -344,6 +342,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
