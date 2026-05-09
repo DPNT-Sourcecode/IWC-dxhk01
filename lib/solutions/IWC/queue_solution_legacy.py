@@ -111,7 +111,14 @@ class Queue:
     @staticmethod
     def _is_bank_statement_task(task: TaskSubmission) -> bool:
         return int(task.provider == "bank_statements")  # 0 if false -> shoudl be higher in pecking order
-    
+
+    def _is_old_bank_statement_task(self, task: TaskSubmission) -> bool:
+        return 1 - int(
+            task.provider == "bank_statements"
+            and self._max_task_timestamp is not None
+            and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
+        )
+
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
 
@@ -199,12 +206,6 @@ class Queue:
                 if task_count[task.user_id] >= 3:
                     metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
                     metadata["priority"] = Priority.HIGH
-                elif (
-                    task.provider == "bank_statements" 
-                    and self._max_task_timestamp is not None 
-                    and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
-                ):
-                    metadata["priority"] = Priority.HIGH
                 else:
                     metadata["priority"] = Priority.NORMAL
             else:
@@ -215,6 +216,7 @@ class Queue:
             key=lambda i: (
                 self._priority_for_task(i),
                 self._earliest_group_timestamp_for_task(i),
+                self._is_old_bank_statement_task(i),
                 self._is_bank_statement_task(i),
                 self._timestamp_for_task(i),
             )
@@ -342,5 +344,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
