@@ -116,6 +116,17 @@ class Queue:
 
             # I need to check on BOTH main task AND its deps.
             if self._already_enqueued(task):
+
+                # search the queue for this task - use the earliest timestamp
+                task_hash = task.hash_value()
+                for existing_task in self._queue:
+                    if existing_task.hash_value() == task_hash:
+                        existing_timestamp = self._timestamp_for_task(existing_task)
+                        new_timestamp = self._timestamp_for_task(task)
+                        if new_timestamp < existing_timestamp:
+                            existing_task.timestamp = task.timestamp
+                        break
+
                 continue
             else:
                 self._task_hashes.add(task.hash_value())
@@ -281,8 +292,3 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
-
-
-
-
-
