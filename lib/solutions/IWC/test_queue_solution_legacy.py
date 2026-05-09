@@ -280,9 +280,13 @@ class QueueSolutionNewTests(unittest.TestCase):
         queue.enqueue(TaskSubmission(user_id=2, provider="id_verification", timestamp='2025-10-20 12:05:00'))
         self.assertEqual(queue.age, 300)
 
-        queue.enqueue(TaskSubmission(user_id=3, provider="id_verification", timestamp='2025-10-20 12:10:00'))
-        self.assertEqual(queue.age, 600)
+        queue.enqueue(TaskSubmission(user_id=3, provider="id_verification", timestamp='2025-10-20 12:06:00'))
+        self.assertEqual(queue.age, 360)
+
+        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
+        self.assertEqual(queue.age, 60)
 
 
 if __name__ == "__main__":
     unittest.main()
+

@@ -63,6 +63,8 @@ class Queue:
 
         self._task_hashes = set()
         self._user_task_counts = {}
+        self._min_task_timestamp = None
+        self._max_task_timestamp = None
 
     def _collect_dependencies(self, task: TaskSubmission) -> list[TaskSubmission]:
         provider = next((p for p in REGISTERED_PROVIDERS if p.name == task.provider), None)
@@ -110,6 +112,13 @@ class Queue:
     @staticmethod
     def _is_bank_statement_task(task: TaskSubmission) -> bool:
         return int(task.provider == "bank_statements")  # 0 if false -> shoudl be higher in pecking order
+    
+    def update_timestamps(self, task: TaskSubmission):
+        if task.timestamp < self._min_task_timestamp:
+            self._min_task_timestamp = task.timestamp
+
+        if task.timestamp > self._max_task_timestamp:
+            self._max_task_timestamp = task.timestamp
 
     def enqueue(self, item: TaskSubmission) -> int:
         if self._already_enqueued(item):
@@ -130,6 +139,7 @@ class Queue:
                         new_timestamp = self._timestamp_for_task(task)
                         if new_timestamp < existing_timestamp:
                             existing_task.timestamp = task.timestamp
+
                         break
 
                 continue
@@ -307,3 +317,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
