@@ -113,8 +113,15 @@ class QueueSolutionNewTests(unittest.TestCase):
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
 
+    def test__bug(self):
+# id = IWC_R2_S2_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
+# id = IWC_R2_S2_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2
+# id = IWC_R2_S2_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
+# id = IWC_R2_S2_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
+# id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
 
 
 if __name__ == "__main__":
     unittest.main()
+
 
