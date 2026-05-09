@@ -141,6 +141,8 @@ class Queue:
         return self.size
 
     def dequeue(self):
+        # deque is already an O(N) operation, so performance isn't imperative here
+
         if self.size == 0:
             return None
 
@@ -174,7 +176,6 @@ class Queue:
                 metadata["priority"] = priority_level
 
         self._queue.sort(
-            key=1 if i.provider == "bank_statements" else 0,
                 lambda i: (
                 self._priority_for_task(i),
                 self._earliest_group_timestamp_for_task(i),
@@ -301,5 +302,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
