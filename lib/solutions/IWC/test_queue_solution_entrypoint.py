@@ -2,7 +2,7 @@ import unittest
 from time import sleep
 
 # from .queue_solution_entrypoint import QueueSolution
-from .queue_solution_legacy import Queue
+from lib.solutions.IWC.queue_solution_legacy import Queue
 from lib.solutions.IWC.task_types import TaskSubmission, TaskDispatch
 
 
@@ -79,9 +79,9 @@ class QueueSolutionLegacyTests(unittest.TestCase):
         queue = Queue()
         self.assertEqual(queue.age, 0)
 
-        sleep(0.01)  # small sleep, don't want to make test-suite slow
+        sleep(0.01)  # small sleep, don't want to make test-suite slow, but want to show that current implementation always returns 0
         self.assertEqual(queue.age, 0)
 
 
-
-
+if __name__ == "__main__":
+    unittest.main()
