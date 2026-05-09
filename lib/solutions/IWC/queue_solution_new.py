@@ -1,3 +1,4 @@
+import logging
 from dataclasses import dataclass
 from datetime import datetime
 from enum import IntEnum
@@ -5,6 +6,10 @@ from enum import IntEnum
 # LEGACY CODE ASSET
 # RESOLVED on deploy
 from solutions.IWC.task_types import TaskSubmission, TaskDispatch
+
+
+logger = logging.getLogger(__name__)
+
 
 class Priority(IntEnum):
     """Represents the queue ordering tiers observed in the legacy system."""
@@ -153,8 +158,14 @@ class Queue:
         task = self._queue.pop(0)
 
         # remove from de-duplication set
-        task_hash = (task.user_id, task.provider)  # TODO: add "create_hash" as method on TaskSubmission for consistency
-        self._task_hashes.discard(task_hash)
+        # TODO: add "create_hash" as method on TaskSubmission for consistency. Not doing now as changing the shared class is liekly to break something
+        task_hash = (task.user_id, task.provider)
+
+        # should we raise an error if not found... yes. If I cannot dequeue a task, then I cannot re-enqueue it later, so it becomes impossible to retry
+        try:
+            self._task_hashes.remove(task_hash)
+        except KeyError:
+            logger.exception(f"Task hash {task_hash} not found in de-duplication set")
 
         return TaskDispatch(
             provider=task.provider,
@@ -256,4 +267,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
