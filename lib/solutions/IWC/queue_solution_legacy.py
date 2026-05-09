@@ -62,7 +62,6 @@ class Queue:
         self._queue = []
 
         self._task_hashes = set()
-        self._user_task_counts = {}
         self._min_task_timestamp = None
         self._max_task_timestamp = None
 
@@ -162,7 +161,6 @@ class Queue:
                 continue
             else:
                 self._task_hashes.add(task.hash_value())
-                self._user_task_counts[task.user_id] = self._user_task_counts.get(task.user_id, 0) + 1
                 self._update_timestamps(task)
 
             metadata = task.metadata
@@ -229,10 +227,6 @@ class Queue:
         except KeyError:
             raise_internal_notification(f"Task hash {task_hash} not found in de-duplication set")
         
-        self._user_task_counts[task.user_id] = self._user_task_counts.get(task.user_id, 1) - 1
-        if self._user_task_counts.get(task.user_id) == 0:
-            del self._user_task_counts[task.user_id]
-
         task_timestamp = self._timestamp_for_task(task)
         if task_timestamp == self._min_task_timestamp or task_timestamp == self._max_task_timestamp:
             self._get_min_max_timestamps_from_queue()
@@ -257,7 +251,6 @@ class Queue:
     def purge(self):
         self._queue.clear()
         self._task_hashes.clear()
-        self._user_task_counts.clear()
         return True
 
 """
@@ -343,8 +336,3 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
-
-
-
-
-
