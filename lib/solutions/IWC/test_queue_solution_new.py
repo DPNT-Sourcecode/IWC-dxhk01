@@ -14,10 +14,10 @@ class QueueSolutionNewTests(unittest.TestCase):
     def test__rule_of_3(self):
         queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp="2024-01-01T00:00:00Z"))
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp="2024-01-01T00:00:00Z"))
-        queue.enqueue(TaskSubmission(user_id=1, provider="3", timestamp="2024-01-01T00:00:00Z"))
-        queue.enqueue(TaskSubmission(user_id=1, provider="4", timestamp="2024-01-01T00:00:00Z"))
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp="2024-01-01T00:00:00Z")), 1)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp="2024-01-01T00:00:00Z")), 2)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="3", timestamp="2024-01-01T00:00:00Z")), 3)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="4", timestamp="2024-01-01T00:00:00Z")), 4)
 
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="3"))
@@ -29,8 +29,8 @@ class QueueSolutionNewTests(unittest.TestCase):
     def test__timestamp_ordering(self):
         queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:05:00'))
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:00:00'))
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:05:00')), 1)
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:00:00')), 2)
 
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
@@ -40,7 +40,7 @@ class QueueSolutionNewTests(unittest.TestCase):
         queue = Queue()
 
         # constsnts defined inside QueueLegacy show that credit check is dependent on companies_house
-        queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00'))
+        self.assertEqual(queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00')), 2)
 
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="credit_check"))
@@ -117,22 +117,26 @@ class QueueSolutionNewTests(unittest.TestCase):
         queue = Queue()
 
         self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00')))
-        self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00')))
-        self.assertEqual(3, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00')))
+        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:00:00')))
+        self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00')))
 
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertIsNone(queue.dequeue())
+
+# unexpected error: Internal notification: Task hash (1, 'companies_house') not found in de-duplication set
 
 # id = IWC_R2_S2_001, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 1
 # id = IWC_R2_S2_002, req = enqueue({"provider":"bank_statements","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 2  # OK, so enqueue should still return n+1, even though this is a dupe. If we submit this dupe again, should it return n+2?
 # id = IWC_R2_S2_003, req = enqueue({"provider":"id_verification","timestamp":"2025-10-20 12:00:00","user_id":1}), resp = 3
 # id = IWC_R2_S2_004, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}
 # id = IWC_R2_S2_005, req = dequeue(), resp = {"provider":"bank_statements","user_id":1}  # this isn't right... this wants me to return the duplciated task?
+# This returning of the duplicated task seems at odds with the spec given: ... so the queue size does not change. ...
 
 
 if __name__ == "__main__":
     unittest.main()
+
 
 
 
