@@ -114,27 +114,27 @@ class Queue:
         return int(task.provider == "bank_statements")  # 0 if false -> shoudl be higher in pecking order
     
     def _update_timestamps(self, task: TaskSubmission):
-        # it would be triviall
+        timestamp_for_task = self._timestamp_for_task(task)
+
         if self._min_task_timestamp is None:
-            self._min_task_timestamp = task.timestamp
-        elif task.timestamp < self._min_task_timestamp:
-            self._min_task_timestamp = task.timestamp
+            self._min_task_timestamp = timestamp_for_task
+        elif timestamp_for_task < self._min_task_timestamp:
+            self._min_task_timestamp = timestamp_for_task
 
         if self._max_task_timestamp is None:
-            self._max_task_timestamp = task.timestamp
-        elif task.timestamp > self._max_task_timestamp:
-            self._max_task_timestamp = task.timestamp
+            self._max_task_timestamp = timestamp_for_task
+        elif timestamp_for_task > self._max_task_timestamp:
+            self._max_task_timestamp = timestamp_for_task
     
     def _get_min_max_timestamps_from_queue(self):
         # This is O(N) so use sparingly
+        self._min_task_timestamp = None
+        self._max_task_timestamp = None
         if not self._queue:
-            self._min_task_timestamp = None
-            self._max_task_timestamp = None
             return
 
-        timestamps = [self._timestamp_for_task(task) for task in self._queue]
-        self._min_task_timestamp = min(timestamps)
-        self._max_task_timestamp = max(timestamps)
+        for task in self._queue:
+            self._update_timestamps(task)
 
     def enqueue(self, item: TaskSubmission) -> int:
         if self._already_enqueued(item):
@@ -233,6 +233,9 @@ class Queue:
         if self._user_task_counts.get(task.user_id) == 0:
             del self._user_task_counts[task.user_id]
 
+        if task.timestamp == self._min_task_timestamp or task.timestamp == self._max_task_timestamp:
+            self._get_min_max_timestamps_from_queue()
+
         return TaskDispatch(
             provider=task.provider,
             user_id=task.user_id,
@@ -244,7 +247,9 @@ class Queue:
 
     @property
     def age(self):
-        return 0
+        if self._min_task_timestamp is None or self._max_task_timestamp is None:
+            return 0
+        return (self._max_task_timestamp - self._min_task_timestamp).total_seconds()
 
     def purge(self):
         self._queue.clear()
@@ -335,5 +340,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
