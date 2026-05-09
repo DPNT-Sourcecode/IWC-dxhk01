@@ -51,6 +51,8 @@ class Queue:
     def __init__(self):
         self._queue = []
 
+        self._task_hashes = set()
+
     def _collect_dependencies(self, task: TaskSubmission) -> list[TaskSubmission]:
         provider = next((p for p in REGISTERED_PROVIDERS if p.name == task.provider), None)
         if provider is None:
@@ -91,6 +93,13 @@ class Queue:
         return timestamp
 
     def enqueue(self, item: TaskSubmission) -> int:
+        # before anything, check if this task has already been submitted
+        # de-duplication occurs on combination of user_id and provider - NOT timestamp
+        task_hash = (item.user_id, item.provider)
+        if task_hash in self._task_hashes:
+            # do not enqueue, just return immediately
+            return self.size
+
         tasks = [*self._collect_dependencies(item), item]
 
         for task in tasks:
@@ -142,6 +151,11 @@ class Queue:
         )
 
         task = self._queue.pop(0)
+
+        # remove from de-duplication set
+        task_hash = (task.user_id, task.provider)  # TODO: add "create_hash" as method on TaskSubmission for consistency
+        self._task_hashes.discard(task_hash)
+
         return TaskDispatch(
             provider=task.provider,
             user_id=task.user_id,
@@ -242,3 +256,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
