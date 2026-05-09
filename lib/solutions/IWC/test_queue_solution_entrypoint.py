@@ -1,3 +1,8 @@
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+# AI-generated, but tests are running now...
+
 import unittest
 from time import sleep
 
@@ -5,7 +10,6 @@ from time import sleep
 from lib.solutions.IWC.queue_solution_legacy import Queue
 from lib.solutions.IWC.task_types import TaskSubmission, TaskDispatch
 
-# cannot get tests running, import errors, bear with me...
 
 class QueueSolutionLegacyTests(unittest.TestCase):
     def test__rule_of_3(self):
@@ -36,8 +40,9 @@ class QueueSolutionLegacyTests(unittest.TestCase):
     def test__dependency_ordering(self):
         queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="1", timestamp='2025-10-20 12:00:00'))
-        queue.enqueue(TaskSubmission(user_id=2, provider="2", timestamp='2025-10-20 12:05:00'))
+        # constsnts defined inside QueueLegacy show that credit check is dependent on companies_house
+        queue.enqueue(TaskSubmission(user_id=1, provider="credit_check", timestamp='2025-10-20 12:00:00'))
+        queue.enqueue(TaskSubmission(user_id=2, provider="companies_house", timestamp='2025-10-20 12:05:00'))
 
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="2"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="1"))
@@ -86,4 +91,5 @@ class QueueSolutionLegacyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
