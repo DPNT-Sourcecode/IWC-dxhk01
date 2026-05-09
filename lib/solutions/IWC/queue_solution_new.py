@@ -103,19 +103,19 @@ class Queue:
         return timestamp
 
     def enqueue(self, item: TaskSubmission) -> int:
-        # before anything, check if this task has already been submitted
-        # de-duplication occurs on combination of user_id and provider - NOT timestamp
-        task_hash = (item.user_id, item.provider)
-
-        if task_hash in self._task_hashes:
-            # do not enqueue, just return immediately
-            return self.size
-        else:
-            self._task_hashes.add(task_hash)
-
         tasks = [*self._collect_dependencies(item), item]
 
         for task in tasks:
+
+            # before anything, check if this task has already been submitted
+            # de-duplication occurs on combination of user_id and provider - NOT timestamp
+            task_hash = (task.user_id, task.provider)
+
+            if task_hash in self._task_hashes:
+                continue  # do not enqueue
+            else:
+                self._task_hashes.add(task_hash)
+
             metadata = task.metadata
             metadata.setdefault("priority", Priority.NORMAL)
             metadata.setdefault("group_earliest_timestamp", MAX_TIMESTAMP)
@@ -277,4 +277,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
