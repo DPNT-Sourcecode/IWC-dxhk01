@@ -121,6 +121,9 @@ class Queue:
                 # Note: this is not good for ordering, may need a wrapper for that
                 return True            
         return False
+    
+    def _sort_old_bank_statement_task(self, task: TaskSubmission) -> int:
+        return 1 - int(self._is_old_bank_statement_task(task))
 
     @staticmethod    
     def _is_bank_statement_task(task: TaskSubmission) -> bool:
@@ -231,9 +234,12 @@ class Queue:
         print('-----     1     -----')
         for task in self._queue:
             print(task)
+
+        print('-----     1.5     -----')
+        for task in self._queue:
             print((
                 self._priority_for_task(task),
-                self._is_old_bank_statement_task(task),
+                self._sort_old_bank_statement_task(task),
                 self._is_bank_statement_task(task),
                 self._earliest_group_timestamp_for_task(task),
                 self._timestamp_for_task(task),
@@ -252,6 +258,16 @@ class Queue:
         print('-----     2     -----')
         for task in self._queue:
             print(task)
+
+        print('-----     2.5     -----')
+        for task in self._queue:
+            print((
+                self._priority_for_task(task),
+                self._is_old_bank_statement_task(task),
+                self._is_bank_statement_task(task),
+                self._earliest_group_timestamp_for_task(task),
+                self._timestamp_for_task(task),
+            ))
 
         task = self._queue.pop(0)
 
@@ -378,6 +394,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
