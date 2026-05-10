@@ -194,18 +194,15 @@ class Queue:
             priority_timestamps[user_id] = earliest_timestamp
             task_count[user_id] = len(user_tasks)
 
-        old_bs_tasks = []
-        for task in self._queue:
+        for i, task in enumerate(self._queue):
             metadata = task.metadata
+            metadata['i'] = i
             current_earliest = metadata.get("group_earliest_timestamp", MAX_TIMESTAMP)
             raw_priority = metadata.get("priority")
             try:
                 priority_level = Priority(raw_priority)
             except (TypeError, ValueError):
                 priority_level = None
-
-            if task.provider == "bank_statements" and self._max_task_timestamp is not None and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() > 300:
-                old_bs_tasks.append(task)
 
             if priority_level is None or priority_level == Priority.NORMAL:
                 metadata["group_earliest_timestamp"] = MAX_TIMESTAMP
@@ -360,6 +357,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
