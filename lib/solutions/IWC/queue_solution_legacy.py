@@ -64,7 +64,6 @@ class Queue:
         self._task_hashes = set()
         self._min_task_timestamp = None
         self._max_task_timestamp = None
-        self._insertion_order = 0  # global counter across all tasks
 
     def _collect_dependencies(self, task: TaskSubmission) -> list[TaskSubmission]:
         provider = next((p for p in REGISTERED_PROVIDERS if p.name == task.provider), None)
@@ -113,27 +112,14 @@ class Queue:
         # if the bank statement task is older than 5 mins, then we treat it like any other task
         # if the bank statement task is not yet 5 mins old, it is sent to end of queue
         if task.provider == "bank_statements":
-            return True            
-        return False
-
-    def _is_old_bank_statement_task(self, task: TaskSubmission) -> bool:
-        # if the bank statement task is older than 5 mins, then we treat it like any other task
-        # if the bank statement task is not yet 5 mins old, it is sent to end of queue
-        if task.provider == "bank_statements":
             if (
                 self._max_task_timestamp is not None
                 and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
             ):
-                return True
+                return False
+            return True        
             
         return False
-    
-    def _bank_statement_order_by(self, task: TaskSubmission) -> int:
-        if self._is_old_bank_statement_task(task):
-            return 0
-        elif self._is_bank_statement_task(task):
-            return 2
-        return 1
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -157,10 +143,6 @@ class Queue:
 
         for task in self._queue:
             self._update_timestamps(task)
-
-    def _order_by_insertion_order(self, task: TaskSubmission) -> int:
-        metadata = task.metadata
-        return metadata.get("i", 999_999)
 
     def enqueue(self, item: TaskSubmission) -> int:
         if self._already_enqueued(item):
@@ -193,9 +175,6 @@ class Queue:
             metadata = task.metadata
             metadata.setdefault("priority", Priority.NORMAL)
             metadata.setdefault("group_earliest_timestamp", MAX_TIMESTAMP)
-
-            self._insertion_order += 1
-            metadata.setdefault("i", self._insertion_order)
             self._queue.append(task)
 
         return self.size
@@ -217,6 +196,7 @@ class Queue:
 
         for i, task in enumerate(self._queue):
             metadata = task.metadata
+            metadata['i'] = i
             current_earliest = metadata.get("group_earliest_timestamp", MAX_TIMESTAMP)
             raw_priority = metadata.get("priority")
             try:
@@ -234,10 +214,6 @@ class Queue:
             else:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
-            
-            if task.provider == "bank_statements" and self._is_old_bank_statement_task(task):
-                # only assign it for bank_statements - that's the only place it's releveant
-                metadata['i'] = i
 
         # "before the queue is ordered", check if there is a bnk statements task to be prioritised
         # but some tasks still take priority over
@@ -249,8 +225,7 @@ class Queue:
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
-                self._bank_statement_order_by(i),
-                self._insertion_order(i),
+                self._is_bank_statement_task(i),
                 self._earliest_group_timestamp_for_task(i),
                 self._timestamp_for_task(i),
             )
@@ -382,12 +357,3 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
-
-
-
-
-
-
-
-
-
