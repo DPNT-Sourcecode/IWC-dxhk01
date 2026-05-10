@@ -212,6 +212,9 @@ class Queue:
                 if task_count[task.user_id] >= 3:
                     metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
                     metadata["priority"] = Priority.HIGH
+                elif self._is_old_bank_statement_task(task):
+                    metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
+                    metadata["priority"] = Priority.HIGH
                 else:
                     metadata["priority"] = Priority.NORMAL
             else:
@@ -239,6 +242,9 @@ class Queue:
             print(task)
 
         task = self._queue.pop(0)
+
+        print('-----     3     -----')
+        print(task)
 
         # remove from de-duplication set
         task_hash = task.hash_value()
@@ -360,4 +366,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
