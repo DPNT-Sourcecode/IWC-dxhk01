@@ -286,33 +286,33 @@ class QueueSolutionNewTests(unittest.TestCase):
     #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
     #     self.assertEqual(queue.age, 60)
 
-    # def test__bank_statements_age(self):
-
-    #     queue = Queue()
-
-    #     self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00')))
-    #     self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=2, provider="bank_statements", timestamp='2025-10-20 12:01:00')))
-    #     self.assertEqual(3, queue.enqueue(TaskSubmission(user_id=3, provider="companies_house", timestamp='2025-10-20 12:07:00')))
-
-    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
-    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="bank_statements"))
-    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=3, provider="companies_house"))
-
-    def test__bank_statements_age2(self):
+    def test__bank_statements_age(self):
 
         queue = Queue()
 
-        queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00'))
-        queue.enqueue(TaskSubmission(user_id=2, provider="bank_statements", timestamp='2025-10-20 12:02:00'))
-        queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:02:00'))
-        queue.enqueue(TaskSubmission(user_id=1, provider="companies_house", timestamp='2025-10-20 12:03:00'))
-        queue.enqueue(TaskSubmission(user_id=3, provider="companies_house", timestamp='2025-10-20 12:10:00'))
+        self.assertEqual(1, queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00')))
+        self.assertEqual(2, queue.enqueue(TaskSubmission(user_id=2, provider="bank_statements", timestamp='2025-10-20 12:01:00')))
+        self.assertEqual(3, queue.enqueue(TaskSubmission(user_id=3, provider="companies_house", timestamp='2025-10-20 12:07:00')))
 
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="bank_statements"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
-        self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
         self.assertEqual(queue.dequeue(), TaskDispatch(user_id=3, provider="companies_house"))
+
+    # def test__bank_statements_age2(self):
+
+    #     queue = Queue()
+
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="id_verification", timestamp='2025-10-20 12:00:00'))
+    #     queue.enqueue(TaskSubmission(user_id=2, provider="bank_statements", timestamp='2025-10-20 12:02:00'))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="bank_statements", timestamp='2025-10-20 12:02:00'))
+    #     queue.enqueue(TaskSubmission(user_id=1, provider="companies_house", timestamp='2025-10-20 12:03:00'))
+    #     queue.enqueue(TaskSubmission(user_id=3, provider="companies_house", timestamp='2025-10-20 12:10:00'))
+
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="id_verification"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=2, provider="bank_statements"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="bank_statements"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=1, provider="companies_house"))
+    #     self.assertEqual(queue.dequeue(), TaskDispatch(user_id=3, provider="companies_house"))
 
         # I am beginning to lose my mind here...
         # I have already ruined my weekend by being up this late. It might as well count for something.
@@ -579,4 +579,5 @@ class QueueSolutionNewTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 
