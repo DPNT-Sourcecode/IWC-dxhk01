@@ -220,10 +220,11 @@ class Queue:
 
         print('-----     1     -----')
         for task in self._queue:
-            print(task)
+            print(task, task.metadata)
 
         self._queue.sort(
             key=lambda i: (
+                self._insertion_order(i),
                 self._priority_for_task(i),
                 self._is_bank_statement_task(i),
                 self._earliest_group_timestamp_for_task(i),
@@ -233,7 +234,7 @@ class Queue:
 
         print('-----     2     -----')
         for task in self._queue:
-            print(task)
+            print(task, task.metadata)
 
         task = self._queue.pop(0)
 
@@ -357,6 +358,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
