@@ -218,6 +218,9 @@ class Queue:
                 metadata["group_earliest_timestamp"] = current_earliest
                 metadata["priority"] = priority_level
 
+        # "before the queue is ordered", check if there is a bnk statements task to be prioritised
+        # but some tasks still take priority over bank_statements jobs.
+
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
@@ -349,5 +352,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
