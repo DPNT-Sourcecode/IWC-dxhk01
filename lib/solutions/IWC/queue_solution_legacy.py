@@ -108,18 +108,21 @@ class Queue:
         task_hash = task.hash_value()
         return task_hash in self._task_hashes
     
-    def _is_bank_statement_task(self, task: TaskSubmission) -> bool:
+    def _is_old_bank_statement_task(self, task: TaskSubmission) -> bool:
         # if the bank statement task is older than 5 mins, then we treat it like any other task
         # if the bank statement task is not yet 5 mins old, it is sent to end of queue
-        if task.provider == "bank_statements":
+        if self._is_bank_statement_task(task):
             if (
                 self._max_task_timestamp is not None
                 and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
             ):
-                return False
-            return True        
-            
+                # Note: this is not good for ordering, may need a wrapper for that
+                return True            
         return False
+
+    @staticmethod    
+    def _is_bank_statement_task(task: TaskSubmission) -> bool:
+        return task.provider == "bank_statements"
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -220,7 +223,7 @@ class Queue:
 
         print('-----     1     -----')
         for task in self._queue:
-            print(task, task.metadata)
+            print(task)
 
         self._queue.sort(
             key=lambda i: (
@@ -233,7 +236,7 @@ class Queue:
 
         print('-----     2     -----')
         for task in self._queue:
-            print(task, task.metadata)
+            print(task)
 
         task = self._queue.pop(0)
 
@@ -357,3 +360,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
