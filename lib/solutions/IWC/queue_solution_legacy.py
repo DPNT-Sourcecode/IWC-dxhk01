@@ -126,6 +126,13 @@ class Queue:
                 return True
             
         return False
+    
+    def _bank_statement_order_by(self, task: TaskSubmission) -> int:
+        if self._is_old_bank_statement_task(task):
+            return 0
+        elif self._is_bank_statement_task(task):
+            return 2
+        return 1
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -239,8 +246,7 @@ class Queue:
             key=lambda i: (
                 self._insertion_order(i),
                 self._priority_for_task(i),
-                self._is_bank_statement_task(i),
-                self._is_old_bank_statement_task(i),
+                self._bank_statement_order_by(i),
                 self._earliest_group_timestamp_for_task(i),
                 self._timestamp_for_task(i),
             )
@@ -372,6 +378,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
