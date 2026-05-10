@@ -221,6 +221,10 @@ class Queue:
         # "before the queue is ordered", check if there is a bnk statements task to be prioritised
         # but some tasks still take priority over
 
+        print('-----     1     -----')
+        for task in self._queue:
+            print(task)
+
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
@@ -229,6 +233,10 @@ class Queue:
                 self._timestamp_for_task(i),
             )
         )
+
+        print('-----     2     -----')
+        for task in self._queue:
+            print(task)
 
         task = self._queue.pop(0)
 
@@ -352,5 +360,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
