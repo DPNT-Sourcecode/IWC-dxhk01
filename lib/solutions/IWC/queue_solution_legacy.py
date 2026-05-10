@@ -1,4 +1,5 @@
 import logging
+from functools import cmp_to_key
 from dataclasses import dataclass
 from datetime import datetime
 from enum import IntEnum
@@ -125,15 +126,58 @@ class Queue:
                 return True            
         return False
     
-    def _sort_bank_statement_penalty(self, task: TaskSubmission) -> int:
-        return int(self._is_bank_statement_task(task) and not self._is_old_bank_statement_task(task))
-
     @staticmethod    
     def _is_bank_statement_task(task: TaskSubmission) -> bool:
         return task.provider == "bank_statements"
     
     def _sort_insertion_order(self, task: TaskSubmission) -> int:
         return task.metadata.get("i", 999_999)
+
+    def _compare_tasks(self, left: TaskSubmission, right: TaskSubmission) -> int:
+        left_timestamp = self._timestamp_for_task(left)
+        right_timestamp = self._timestamp_for_task(right)
+
+        left_is_aged_bank_statement = self._is_old_bank_statement_task(left)
+        right_is_aged_bank_statement = self._is_old_bank_statement_task(right)
+
+        if left_is_aged_bank_statement or right_is_aged_bank_statement:
+            if left_timestamp != right_timestamp:
+                return -1 if left_timestamp < right_timestamp else 1
+
+            left_order = self._sort_insertion_order(left)
+            right_order = self._sort_insertion_order(right)
+            if left_order != right_order:
+                return -1 if left_order < right_order else 1
+            return 0
+
+        left_priority = self._priority_for_task(left)
+        right_priority = self._priority_for_task(right)
+        if left_priority != right_priority:
+            return -1 if left_priority < right_priority else 1
+
+        if left.user_id == right.user_id:
+            left_is_bank_statement = self._is_bank_statement_task(left)
+            right_is_bank_statement = self._is_bank_statement_task(right)
+            if left_is_bank_statement != right_is_bank_statement:
+                return 1 if left_is_bank_statement else -1
+
+        left_is_normal_bank_statement = (
+            self._is_bank_statement_task(left) and left_priority == Priority.NORMAL
+        )
+        right_is_normal_bank_statement = (
+            self._is_bank_statement_task(right) and right_priority == Priority.NORMAL
+        )
+        if left_is_normal_bank_statement != right_is_normal_bank_statement:
+            return 1 if left_is_normal_bank_statement else -1
+
+        if left_timestamp != right_timestamp:
+            return -1 if left_timestamp < right_timestamp else 1
+
+        left_order = self._sort_insertion_order(left)
+        right_order = self._sort_insertion_order(right)
+        if left_order != right_order:
+            return -1 if left_order < right_order else 1
+        return 0
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -213,23 +257,15 @@ class Queue:
 
         for task in self._queue:
             metadata = task.metadata
-            if task_count[task.user_id] >= 3:
+            was_high_priority = self._priority_for_task(task) == Priority.HIGH
+            if task_count[task.user_id] >= 3 or was_high_priority:
                 metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
                 metadata["priority"] = Priority.HIGH
             else:
                 metadata["group_earliest_timestamp"] = MAX_TIMESTAMP
                 metadata["priority"] = Priority.NORMAL
 
-        self._queue.sort(
-            key=lambda i: (
-                self._priority_for_task(i),
-                self._timestamp_for_task(i),
-                self._sort_bank_statement_penalty(i),
-                self._sort_insertion_order(i),
-                self._is_bank_statement_task(i),
-                self._earliest_group_timestamp_for_task(i),
-            )
-        )
+        self._queue.sort(key=cmp_to_key(self._compare_tasks))
 
         task = self._queue.pop(0)
 
@@ -353,4 +389,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
