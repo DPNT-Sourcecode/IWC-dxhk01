@@ -27,7 +27,8 @@ class Provider:
     base_url: str
     depends_on: list[str]
 
-MAX_TIMESTAMP = datetime.max.replace(tzinfo=None)
+# MAX_TIMESTAMP = datetime.max.replace(tzinfo=None)
+MAX_TIMESTAMP = '9999-12-31 23:59:59'
 
 COMPANIES_HOUSE_PROVIDER = Provider(
     name="companies_house", base_url="https://fake.companieshouse.co.uk", depends_on=[]
@@ -230,6 +231,13 @@ class Queue:
         print('-----     1     -----')
         for task in self._queue:
             print(task)
+            print((
+                self._priority_for_task(task),
+                self._is_old_bank_statement_task(task),
+                self._is_bank_statement_task(task),
+                self._earliest_group_timestamp_for_task(task),
+                self._timestamp_for_task(task),
+            ))
 
         self._queue.sort(
             key=lambda i: (
@@ -370,6 +378,7 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
 
