@@ -108,22 +108,18 @@ class Queue:
         task_hash = task.hash_value()
         return task_hash in self._task_hashes
     
-    @staticmethod
-    def _is_bank_statement_task(task: TaskSubmission) -> bool:
+    def _is_bank_statement_task(self, task: TaskSubmission) -> bool:
         # if the bank statement task is older than 5 mins, then we treat it like any other task
         # if the bank statement task is not yet 5 mins old, it is sent to end of queue
-
-        # should sort AFTER non-bank-statemtnet tasks
-        return task.provider == "bank_statements"
-
-    def _is_old_bank_statement_task(self, task: TaskSubmission) -> int:
-        if self._is_bank_statement_task(task):
-            delta = (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() if self._max_task_timestamp is not None else 0
-            if delta >= 300:
-                # order by oldest task first
-                return -1 * delta
+        if task.provider == "bank_statements":
+            if (
+                self._max_task_timestamp is not None
+                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
+            ):
+                return False
+            return True        
             
-        return 0
+        return False
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -208,7 +204,7 @@ class Queue:
             except (TypeError, ValueError):
                 priority_level = None
 
-            if task.provider == "bank_statements" and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() > 300:
+            if task.provider == "bank_statements" and self._max_task_timestamp is not None and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() > 300:
                 old_bs_tasks.append(task)
 
             if priority_level is None or priority_level == Priority.NORMAL:
@@ -223,7 +219,7 @@ class Queue:
                 metadata["priority"] = priority_level
 
         # "before the queue is ordered", check if there is a bnk statements task to be prioritised
-        # but some tasks still take priority over bank_statements jobs.
+        # but some tasks still take priority over
 
         self._queue.sort(
             key=lambda i: (
@@ -235,6 +231,8 @@ class Queue:
         )
 
         task = self._queue.pop(0)
+
+        if task in old_bs_tasks:
 
         # remove from de-duplication set
         task_hash = task.hash_value()
@@ -356,3 +354,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
