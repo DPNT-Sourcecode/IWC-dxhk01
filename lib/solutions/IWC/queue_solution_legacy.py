@@ -232,8 +232,6 @@ class Queue:
 
         task = self._queue.pop(0)
 
-        if task in old_bs_tasks:
-
         # remove from de-duplication set
         task_hash = task.hash_value()
 
@@ -354,4 +352,5 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
