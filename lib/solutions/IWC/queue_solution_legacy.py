@@ -11,6 +11,9 @@ from solutions.IWC.task_types import TaskSubmission, TaskDispatch
 logger = logging.getLogger(__name__)
 
 
+BANK_STATEMENT_AGE_THRESHOLD_SECONDS = 300
+
+
 def raise_internal_notification(message):
     logger.error(f"Internal notification: {message}")
     # send an email / Slack / OpsGenie in here
@@ -116,14 +119,14 @@ class Queue:
         if self._is_bank_statement_task(task):
             if (
                 self._max_task_timestamp is not None
-                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
+                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= BANK_STATEMENT_AGE_THRESHOLD_SECONDS
             ):
                 # Note: this is not good for ordering, may need a wrapper for that
                 return True            
         return False
     
-    def _sort_old_bank_statement_task(self, task: TaskSubmission) -> int:
-        return 1 - int(self._is_old_bank_statement_task(task))
+    def _sort_bank_statement_penalty(self, task: TaskSubmission) -> int:
+        return int(self._is_bank_statement_task(task) and not self._is_old_bank_statement_task(task))
 
     @staticmethod    
     def _is_bank_statement_task(task: TaskSubmission) -> bool:
@@ -204,76 +207,31 @@ class Queue:
         priority_timestamps = {}
         for user_id in user_ids:
             user_tasks = [t for t in self._queue if t.user_id == user_id]
-            earliest_timestamp = sorted(user_tasks, key=lambda t: t.timestamp)[0].timestamp
+            earliest_timestamp = min(user_tasks, key=self._timestamp_for_task).timestamp
             priority_timestamps[user_id] = earliest_timestamp
             task_count[user_id] = len(user_tasks)
 
         for task in self._queue:
             metadata = task.metadata
-            current_earliest = metadata.get("group_earliest_timestamp", MAX_TIMESTAMP)
-            raw_priority = metadata.get("priority")
-            try:
-                priority_level = Priority(raw_priority)
-            except (TypeError, ValueError):
-                priority_level = None
-
-            if priority_level is None or priority_level == Priority.NORMAL:
-                metadata["group_earliest_timestamp"] = MAX_TIMESTAMP
-                if task_count[task.user_id] >= 3:
-                    metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
-                    metadata["priority"] = Priority.HIGH
-                else:
-                    metadata["priority"] = Priority.NORMAL
+            if task_count[task.user_id] >= 3:
+                metadata["group_earliest_timestamp"] = priority_timestamps[task.user_id]
+                metadata["priority"] = Priority.HIGH
             else:
-                metadata["group_earliest_timestamp"] = current_earliest
-                metadata["priority"] = priority_level
-
-        # "before the queue is ordered", check if there is a bnk statements task to be prioritised
-        # but some tasks still take priority over
-
-        print('-----     1     -----')
-        for task in self._queue:
-            print(task)
-
-        print('-----     1.5     -----')
-        for task in self._queue:
-            print((
-                self._priority_for_task(task),
-                self._sort_old_bank_statement_task(task),
-                self._is_bank_statement_task(task),
-                self._earliest_group_timestamp_for_task(task),
-                self._timestamp_for_task(task),
-            ))
+                metadata["group_earliest_timestamp"] = MAX_TIMESTAMP
+                metadata["priority"] = Priority.NORMAL
 
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
                 self._timestamp_for_task(i),
-                self._sort_old_bank_statement_task(i),
+                self._sort_bank_statement_penalty(i),
                 self._sort_insertion_order(i),
                 self._is_bank_statement_task(i),
                 self._earliest_group_timestamp_for_task(i),
             )
         )
 
-        print('-----     2     -----')
-        for task in self._queue:
-            print(task)
-
-        print('-----     2.5     -----')
-        for task in self._queue:
-            print((
-                self._priority_for_task(task),
-                self._is_old_bank_statement_task(task),
-                self._is_bank_statement_task(task),
-                self._earliest_group_timestamp_for_task(task),
-                self._timestamp_for_task(task),
-            ))
-
         task = self._queue.pop(0)
-
-        print('-----     3     -----')
-        print(task)
 
         # remove from de-duplication set
         task_hash = task.hash_value()
@@ -395,3 +353,4 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
