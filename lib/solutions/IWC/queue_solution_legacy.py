@@ -108,31 +108,22 @@ class Queue:
         task_hash = task.hash_value()
         return task_hash in self._task_hashes
     
-    def _is_bank_statement_task(self, task: TaskSubmission) -> bool:
+    @staticmethod
+    def _is_bank_statement_task(task: TaskSubmission) -> bool:
         # if the bank statement task is older than 5 mins, then we treat it like any other task
         # if the bank statement task is not yet 5 mins old, it is sent to end of queue
-        if task.provider == "bank_statements":
-            if (
-                self._max_task_timestamp is not None
-                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
-            ):
-                return False
-            return True        
-            
-        return False
 
-    def _is_old_bank_statement_task(self, task: TaskSubmission) -> bool:
-        # if the bank statement task is older than 5 mins, then we treat it like any other task
-        # if the bank statement task is not yet 5 mins old, it is sent to end of queue
-        if task.provider == "bank_statements":
-            if (
-                self._max_task_timestamp is not None
-                and (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() >= 300
-            ):
-                return False
-            return True        
+        # should sort AFTER non-bank-statemtnet tasks
+        return task.provider == "bank_statements"
+
+    def _is_old_bank_statement_task(self, task: TaskSubmission) -> int:
+        if self._is_bank_statement_task(task):
+            delta = (self._max_task_timestamp - self._timestamp_for_task(task)).total_seconds() if self._max_task_timestamp is not None else 0
+            if delta >= 300:
+                # order by oldest task first
+                return -1 * delta
             
-        return False
+        return 0
 
     def _update_timestamps(self, task: TaskSubmission):
         timestamp_for_task = self._timestamp_for_task(task)
@@ -365,7 +356,3 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
-
-
-
-
