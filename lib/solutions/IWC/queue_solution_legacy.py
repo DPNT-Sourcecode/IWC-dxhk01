@@ -64,6 +64,7 @@ class Queue:
         self._task_hashes = set()
         self._min_task_timestamp = None
         self._max_task_timestamp = None
+        self._insertion_order = 0
 
     def _collect_dependencies(self, task: TaskSubmission) -> list[TaskSubmission]:
         provider = next((p for p in REGISTERED_PROVIDERS if p.name == task.provider), None)
@@ -174,10 +175,13 @@ class Queue:
             else:
                 self._task_hashes.add(task.hash_value())
                 self._update_timestamps(task)
-
+                
             metadata = task.metadata
             metadata.setdefault("priority", Priority.NORMAL)
             metadata.setdefault("group_earliest_timestamp", MAX_TIMESTAMP)
+
+            self._insertion_order += 1
+            metadata['i'] = self._insertion_order
             self._queue.append(task)
 
         return self.size
@@ -197,9 +201,8 @@ class Queue:
             priority_timestamps[user_id] = earliest_timestamp
             task_count[user_id] = len(user_tasks)
 
-        for i, task in enumerate(self._queue):
+        for task in self._queue:
             metadata = task.metadata
-            metadata['i'] = i
             current_earliest = metadata.get("group_earliest_timestamp", MAX_TIMESTAMP)
             raw_priority = metadata.get("priority")
             try:
@@ -231,6 +234,7 @@ class Queue:
         self._queue.sort(
             key=lambda i: (
                 self._priority_for_task(i),
+                self._is_old_bank_statement_task(i),
                 self._is_bank_statement_task(i),
                 self._earliest_group_timestamp_for_task(i),
                 self._timestamp_for_task(i),
@@ -366,5 +370,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
