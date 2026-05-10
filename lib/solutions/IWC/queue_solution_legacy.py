@@ -144,6 +144,9 @@ class Queue:
             if left_timestamp != right_timestamp:
                 return -1 if left_timestamp < right_timestamp else 1
 
+            if left_is_aged_bank_statement != right_is_aged_bank_statement:
+                return -1 if left_is_aged_bank_statement else 1
+
             left_order = self._sort_insertion_order(left)
             right_order = self._sort_insertion_order(right)
             if left_order != right_order:
@@ -389,5 +392,6 @@ async def queue_worker():
         logger.info(f"Finished task: {task}")
 ```
 """
+
 
 
